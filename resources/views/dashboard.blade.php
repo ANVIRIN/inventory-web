@@ -1,4 +1,4 @@
-<x-layouts.app title="Dashboard TIK">
+<x-layouts.app title="Dashboard Analytics TIK">
     <x-slot:header>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -7,307 +7,515 @@
                         Diskominfo Kabupaten Sidoarjo
                     </span>
                     <span class="text-slate-300 dark:text-slate-700">&bull;</span>
+                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300">
+                        {{ auth()->user()->name }}
+                    </span>
+                    <span class="text-slate-300 dark:text-slate-700">&bull;</span>
                     <x-badge :variant="auth()->user()->isSuperAdmin() ? 'purple' : 'brand'" size="xs" :dot="true">
                         {{ auth()->user()->isSuperAdmin() ? 'Super Administrator' : 'Administrator TIK' }}
                     </x-badge>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                    Ringkasan Inventaris TIK
+                    Dashboard Analytics & Inventaris
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Pemantauan ketersediaan, pergerakan, dan peminjaman perangkat teknologi informasi.
+                    Ringkasan Inventaris TIK &bull; Visualisasi data real-time, tren logistik sirkulasi, status kondisi, dan audit aktivitas perangkat TIK.
                 </p>
             </div>
 
-            <!-- Header Action Button (Triggers x-modal demo) -->
-            <div class="flex items-center gap-2">
-                <x-button 
-                    variant="primary" 
-                    size="sm"
-                    x-on:click="$dispatch('open-modal', 'quick-action-modal')"
-                >
-                    <x-slot:icon>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                    </x-slot:icon>
-                    Aksi Cepat & Modal Test
+            <!-- Header Quick Actions -->
+            <div class="flex flex-wrap items-center gap-2">
+                <x-button variant="secondary" size="sm" x-on:click="$dispatch('open-modal', 'design-system-showcase')">
+                    <svg class="w-4 h-4 mr-1.5 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                    </svg>
+                    Design System Showcase
+                </x-button>
+                <x-button href="{{ route('reports.index') }}" variant="secondary" size="sm">
+                    <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Pusat Laporan
+                </x-button>
+                <x-button href="{{ route('items.create') }}" variant="primary" size="sm">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Aset Baru
                 </x-button>
             </div>
         </div>
     </x-slot:header>
 
-    <!-- Top Statistics Grid (x-stat-card components) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
-        <!-- Stat 1: Total Perangkat -->
-        <x-stat-card 
-            title="Total Perangkat TIK" 
-            :value="$stats['total_items'] . ' Jenis'" 
-            :subtitle="$stats['total_stock'] . ' unit aset fisik tercatat'"
-            color="brand"
-            badge="Terkatalog"
-            badge-type="brand"
-        >
-            <x-slot:icon>
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-            </x-slot:icon>
-        </x-stat-card>
-
-        <!-- Stat 2: Kategori & Ruangan -->
-        <x-stat-card 
-            title="Lokasi & Ruangan" 
-            :value="$stats['total_locations'] . ' Titik'" 
-            :subtitle="$stats['total_categories'] . ' kategori perangkat aktif'"
-            color="emerald"
-            badge="Tersebar"
-            badge-type="success"
-        >
-            <x-slot:icon>
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-            </x-slot:icon>
-        </x-stat-card>
-
-        <!-- Stat 3: Peminjaman Aktif -->
-        <x-stat-card 
-            title="Peminjaman Aktif" 
-            :value="$stats['active_borrowings'] . ' Perangkat'" 
-            subtitle="Sedang digunakan OPD lain"
-            color="amber"
-            badge="Dipinjam"
-            badge-type="warning"
-        >
-            <x-slot:icon>
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </x-slot:icon>
-        </x-stat-card>
-
-        <!-- Stat 4: Jatuh Tempo / Perlu Perhatian -->
-        <x-stat-card 
-            title="Terlambat Kembali" 
-            :value="$stats['overdue_borrowings'] . ' Kasus'" 
-            subtitle="Melewati tenggat waktu"
-            color="rose"
-            badge="Audit"
-            badge-type="danger"
-        >
-            <x-slot:icon>
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-            </x-slot:icon>
-        </x-stat-card>
-    </div>
-
-    <!-- Data Tables & Showcase Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <!-- Left 2 Cols: Recent ICT Items Table -->
-        <div class="lg:col-span-2">
-            <x-card 
-                title="Perangkat TIK Terbaru Terdaftar" 
-                subtitle="Data riil dari database inventaris Diskominfo Sidoarjo"
+    <div class="space-y-6">
+        <!-- 1. KPI Dynamic Stat Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <!-- Stat 1: Total Aset -->
+            <x-stat-card 
+                title="Total Perangkat TIK" 
+                :value="$stats['total_items'] . ' Total Jenis Aset'" 
+                :subtitle="$stats['total_stock'] . ' unit fisik terdata'"
+                color="brand"
             >
-                <x-table :headers="['Kode & Nama Perangkat', 'Kategori', 'Lokasi', 'Stok', 'Kondisi', 'Status']">
-                    @forelse ($recentItems as $item)
-                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                            <td class="px-5 py-3.5">
-                                <div class="font-semibold text-slate-900 dark:text-white">
-                                    {{ $item->name }}
-                                </div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                                    {{ $item->item_code }} &bull; {{ $item->brand }}
-                                </div>
-                            </td>
-                            <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                                {{ $item->category->name ?? '-' }}
-                            </td>
-                            <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                                {{ $item->location->name ?? '-' }}
-                            </td>
-                            <td class="px-5 py-3.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
-                                {{ $item->quantity }} {{ $item->unit }}
-                            </td>
-                            <td class="px-5 py-3.5">
-                                @php
-                                $condVariant = match($item->condition) {
-                                    'baik' => 'success',
-                                    'rusak_ringan' => 'warning',
-                                    'rusak_berat', 'hilang' => 'danger',
-                                    default => 'info',
-                                };
-                                @endphp
-                                <x-badge :variant="$condVariant" size="xs">
-                                    {{ $item->condition_label }}
-                                </x-badge>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                @php
-                                $statusVariant = match($item->status) {
-                                    'tersedia' => 'success',
-                                    'digunakan' => 'brand',
-                                    'dipinjam' => 'warning',
-                                    default => 'gray',
-                                };
-                                @endphp
-                                <x-badge :variant="$statusVariant" size="xs" :dot="true">
-                                    {{ $item->status_label }}
-                                </x-badge>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-6 text-slate-400">Belum ada data perangkat.</td>
-                        </tr>
-                    @endforelse
-                </x-table>
-            </x-card>
-        </div>
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
 
-        <!-- Right 1 Col: Recent Activity Logs -->
-        <div>
-            <x-card 
-                title="Aktivitas Sistem Terkini" 
-                subtitle="Jejak audit keamanan & transaksi"
+            <!-- Stat 2: Unit Tersedia -->
+            <x-stat-card 
+                title="Stok Tersedia" 
+                :value="$stats['available_stock'] . ' Unit'" 
+                subtitle="Siap digunakan/dipinjam"
+                color="emerald"
             >
-                <div class="space-y-4">
-                    @forelse ($recentActivities as $log)
-                        <div class="flex items-start gap-3 text-xs border-b border-slate-100 dark:border-slate-800 pb-3 last:border-b-0 last:pb-0">
-                            <div class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400 flex items-center justify-center font-bold text-[10px] shrink-0 uppercase">
-                                {{ substr($log->action, 0, 3) }}
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-slate-800 dark:text-slate-200 font-medium leading-tight">
-                                    {{ $log->description }}
-                                </p>
-                                <div class="mt-1 flex items-center gap-2 text-[10px] text-slate-400 dark:text-slate-500">
-                                    <span>{{ $log->user->name ?? 'Sistem' }}</span>
-                                    <span>&bull;</span>
-                                    <span>{{ $log->created_at->diffForHumans() }}</span>
-                                </div>
-                            </div>
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
+
+            <!-- Stat 3: Unit Dipinjam -->
+            <x-stat-card 
+                title="Sedang Dipinjam" 
+                :value="$stats['borrowed_stock'] . ' Unit'" 
+                :subtitle="$stats['active_borrowings'] . ' transaksi aktif'"
+                color="amber"
+            >
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
+
+            <!-- Stat 4: Rusak / Perbaikan -->
+            <x-stat-card 
+                title="Perbaikan / Rusak" 
+                :value="$stats['maintenance_count'] . ' Perangkat'" 
+                subtitle="Perlu maintenance"
+                color="rose"
+            >
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
+
+            <!-- Stat 5: Barang Masuk Bulan Ini -->
+            <x-stat-card 
+                title="Masuk Bulan Ini" 
+                :value="'+' . $stats['incoming_this_month'] . ' Unit'" 
+                subtitle="Pengadaan baru"
+                color="sky"
+            >
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
+
+            <!-- Stat 6: Barang Keluar Bulan Ini -->
+            <x-stat-card 
+                title="Keluar Bulan Ini" 
+                :value="'-' . $stats['outgoing_this_month'] . ' Unit'" 
+                subtitle="Distribusi ke OPD"
+                color="purple"
+            >
+                <x-slot:icon>
+                    <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                </x-slot:icon>
+            </x-stat-card>
+        </div>
+
+        <!-- 2. Chart.js Analytics Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Chart 1: Monthly Movement Trend (2 Columns) -->
+            <div class="lg:col-span-2">
+                <x-card>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                                Tren Sirkulasi Barang (6 Bulan Terakhir)
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Perbandingan volume penerimaan pengadaan (IN) dan pengeluaran distribusi (OUT).
+                            </p>
                         </div>
-                    @empty
-                        <p class="text-xs text-slate-400 text-center py-4">Belum ada aktivitas tercatat.</p>
-                    @endforelse
-                </div>
-            </x-card>
-        </div>
-    </div>
-
-    <!-- UI Components Showcase & Testing Section -->
-    <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
-        <div class="mb-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-                Design System Showcase (Fase 2)
-            </span>
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Katalog Komponen Blade & Alpine.js SI-TIK
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-                Verifikasi render seluruh komponen reusable standar enterprise: Button, Badge, Alert, Input, Modal, Table, Card.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Component Box 1: Buttons & Badges -->
-            <x-card title="1. Variasi x-button & x-badge">
-                <div class="space-y-4">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 mb-2">Varian Tombol (x-button):</p>
-                        <div class="flex flex-wrap gap-2">
-                            <x-button variant="primary" size="sm">Primary</x-button>
-                            <x-button variant="secondary" size="sm">Secondary</x-button>
-                            <x-button variant="success" size="sm">Success</x-button>
-                            <x-button variant="warning" size="sm">Warning</x-button>
-                            <x-button variant="danger" size="sm">Danger</x-button>
-                            <x-button variant="outline" size="sm">Outline</x-button>
-                            <x-button variant="ghost" size="sm">Ghost</x-button>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Barang Masuk
+                            </span>
+                            <span class="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Barang Keluar
+                            </span>
                         </div>
                     </div>
-
-                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
-                        <p class="text-xs font-semibold text-slate-500 mb-2">Varian Badge (x-badge):</p>
-                        <div class="flex flex-wrap gap-2">
-                            <x-badge variant="brand" :dot="true">Brand Sidoarjo</x-badge>
-                            <x-badge variant="success" :dot="true">Tersedia</x-badge>
-                            <x-badge variant="warning" :dot="true">Dipinjam</x-badge>
-                            <x-badge variant="danger" :dot="true">Rusak Berat</x-badge>
-                            <x-badge variant="info">Dalam Perbaikan</x-badge>
-                            <x-badge variant="purple">Super Admin</x-badge>
-                            <x-badge variant="gray">Disimpan</x-badge>
-                        </div>
+                    <div class="h-64 sm:h-72 w-full">
+                        <canvas id="trendChartCanvas"></canvas>
                     </div>
-                </div>
-            </x-card>
+                </x-card>
+            </div>
 
-            <!-- Component Box 2: Alerts & Inputs -->
-            <x-card title="2. Variasi x-alert & x-input">
-                <div class="space-y-3">
-                    <x-alert type="success" title="Operasi Sukses" :dismissible="true">
-                        Stok router MikroTik berhasil diperbarui ke database.
-                    </x-alert>
-                    <x-alert type="warning" title="Peringatan Peminjaman" :dismissible="true">
-                        Terdapat 1 peminjaman perangkat yang melewati tanggal estimasi kembali.
-                    </x-alert>
-
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <x-input 
-                            label="Contoh Input Komponen (x-input)" 
-                            name="demo_input" 
-                            placeholder="Ketik serial number atau nama barang..."
-                            hint="Mendukung validasi error, icon leading/trailing, dan dark mode."
-                        >
-                            <x-slot:icon>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </x-slot:icon>
-                        </x-input>
+            <!-- Chart 2: Condition Breakdown Doughnut (1 Column) -->
+            <div class="lg:col-span-1">
+                <x-card>
+                    <div class="mb-4">
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                            Kondisi Fisik Perangkat
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Proporsi status kelaikan operasional aset.
+                        </p>
                     </div>
-                </div>
-            </x-card>
-        </div>
-    </div>
-
-    <!-- Quick Action Demo Modal (x-modal component) -->
-    <x-modal name="quick-action-modal" title="Modal Aksi Cepat (x-modal Demo)">
-        <div class="space-y-4">
-            <p class="text-sm text-slate-600 dark:text-slate-300">
-                Komponen modal ini dibangun menggunakan kombinasi <strong>Tailwind CSS</strong>, <strong>Alpine.js</strong>, dan dialog transisi modern. Menutup saat klik di luar atau menekan tombol <kbd class="px-1.5 py-0.5 text-xs bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">ESC</kbd>.
-            </p>
-
-            <x-input 
-                label="Nama Aset / Catatan Cepat" 
-                name="quick_note" 
-                placeholder="Misal: Pengecekan mingguan UPS Data Center..." 
-            />
-
-            <div class="p-3 bg-brand-50 dark:bg-brand-950/40 rounded-xl border border-brand-200 dark:border-brand-800 text-xs text-brand-800 dark:text-brand-300">
-                Data terintegrasi langsung dengan user session: <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->role }})
+                    <div class="h-64 sm:h-72 w-full flex items-center justify-center">
+                        <canvas id="conditionChartCanvas"></canvas>
+                    </div>
+                </x-card>
             </div>
         </div>
 
-        <x-slot:footer>
-            <x-button 
-                variant="secondary" 
-                size="sm" 
-                x-on:click="$dispatch('close-modal', 'quick-action-modal')"
-            >
-                Batal
-            </x-button>
-            <x-button 
-                variant="primary" 
-                size="sm" 
-                x-on:click="$dispatch('close-modal', 'quick-action-modal')"
-            >
-                Simpan & Tutup
-            </x-button>
-        </x-slot:footer>
-    </x-modal>
+        <!-- Chart 3: Stock Allocation by Category -->
+        <div>
+            <x-card>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                            Katalog Perangkat Berdasarkan Kategori
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Distribusi klasifikasi tipe aset infrastruktur dan jaringan TIK Diskominfo Sidoarjo.
+                        </p>
+                    </div>
+                    <a href="{{ route('categories.index') }}" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                        Lihat Semua Kategori &rarr;
+                    </a>
+                </div>
+                <div class="h-56 sm:h-64 w-full">
+                    <canvas id="categoryChartCanvas"></canvas>
+                </div>
+            </x-card>
+        </div>
+
+        <!-- 3. Two-Column Operational Widgets (Low Stock Alert + Recent Activity) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Widget Left: Low Stock Alert Widget -->
+            <x-card>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                                Peringatan Stok Menipis (&le; 2 Unit)
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Perangkat berstatus tersedia yang memerlukan pengadaan lanjutan.
+                            </p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                        {{ $lowStockItems->count() }} Peringatan
+                    </span>
+                </div>
+
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                    @forelse ($lowStockItems as $item)
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-mono font-bold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50 px-1.5 py-0.5 rounded">
+                                        {{ $item->item_code }}
+                                    </span>
+                                    <a href="{{ route('items.show', $item) }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 truncate">
+                                        {{ $item->name }}
+                                    </a>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                    <span>{{ $item->category->name ?? 'Kategori' }}</span>
+                                    <span>&bull;</span>
+                                    <span>{{ $item->location->name ?? 'Gudang' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 shrink-0">
+                                <div class="text-right">
+                                    <span class="block text-sm font-extrabold {{ $item->quantity === 0 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400' }}">
+                                        {{ $item->quantity }} {{ $item->unit }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 uppercase tracking-wider">
+                                        {{ $item->quantity === 0 ? 'Habis' : 'Menipis' }}
+                                    </span>
+                                </div>
+                                <a 
+                                    href="{{ route('incoming.create', ['item_id' => $item->id]) }}" 
+                                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-600 hover:text-brand-600 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                                    title="Tambah Stok (Barang Masuk)"
+                                >
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                            Semua stok perangkat dalam kondisi aman (&gt; 2 unit).
+                        </div>
+                    @endforelse
+                </div>
+            </x-card>
+
+            <!-- Widget Right: Recent Activity Audit Feed -->
+            <x-card>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                                Riwayat Log Aktivitas Sistem
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Jejak audit transaksi dan perubahan data inventaris terbaru.
+                            </p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-400">
+                        8 Terkini
+                    </span>
+                </div>
+
+                <div class="space-y-3">
+                    @forelse ($recentActivities as $log)
+                        <div class="flex items-start gap-3 text-xs">
+                            <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center shrink-0 uppercase text-[10px]">
+                                {{ substr($log->user->name ?? 'S', 0, 2) }}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                        {{ $log->user->name ?? 'Sistem' }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 shrink-0">
+                                        {{ $log->created_at->diffForHumans() }}
+                                    </span>
+                                </div>
+                                <p class="text-slate-600 dark:text-slate-400 truncate mt-0.5">
+                                    {{ $log->description }}
+                                </p>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                            Belum ada riwayat aktivitas yang tercatat.
+                        </div>
+                    @endforelse
+                </div>
+            </x-card>
+        </div>
+
+        <!-- 4. Recent Items Table -->
+        <x-card 
+            title="Ringkasan Inventaris TIK" 
+            subtitle="Daftar perangkat TIK dan status stok fisik terkini"
+            actionText="Lihat Semua Aset"
+            actionUrl="{{ route('items.index') }}"
+        >
+            <x-table :headers="['Kode Barang', 'Nama Perangkat', 'Kategori', 'Lokasi', 'Stok', 'Status']">
+                @forelse ($recentItems as $item)
+                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td class="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">
+                            <a href="{{ route('items.show', $item) }}" class="hover:underline">
+                                {{ $item->item_code }}
+                            </a>
+                        </td>
+                        <td class="font-medium text-slate-900 dark:text-white">
+                            {{ $item->name }}
+                        </td>
+                        <td class="text-xs text-slate-500 dark:text-slate-400">
+                            {{ $item->category->name ?? '-' }}
+                        </td>
+                        <td class="text-xs text-slate-500 dark:text-slate-400">
+                            {{ $item->location->name ?? '-' }}
+                        </td>
+                        <td class="font-semibold text-slate-800 dark:text-slate-200">
+                            {{ $item->quantity }} {{ $item->unit }}
+                        </td>
+                        <td>
+                            @php
+                                $statusVariant = match($item->status) {
+                                    'tersedia' => 'success',
+                                    'dipinjam' => 'warning',
+                                    'rusak' => 'danger',
+                                    'dalam_perbaikan' => 'info',
+                                    'dihapuskan' => 'gray',
+                                    default => 'secondary'
+                                };
+                            @endphp
+                            <x-badge :variant="$statusVariant" size="xs" :dot="true">
+                                {{ ucfirst(str_replace('_', ' ', $item->status)) }}
+                            </x-badge>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center py-6 text-slate-400">Belum ada data perangkat.</td>
+                    </tr>
+                @endforelse
+            </x-table>
+        </x-card>
+    </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            // 1. Line / Bar Chart: Monthly Trend
+            const trendCtx = document.getElementById('trendChartCanvas');
+            if (trendCtx) {
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: @json($trendChart['labels']),
+                        datasets: [
+                            {
+                                label: 'Barang Masuk (Unit)',
+                                data: @json($trendChart['incoming']),
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.35,
+                                fill: true,
+                                pointBackgroundColor: '#10b981',
+                                pointRadius: 4,
+                            },
+                            {
+                                label: 'Barang Keluar (Unit)',
+                                data: @json($trendChart['outgoing']),
+                                borderColor: '#f43f5e',
+                                backgroundColor: 'rgba(244, 63, 94, 0.08)',
+                                tension: 0.35,
+                                fill: true,
+                                pointBackgroundColor: '#f43f5e',
+                                pointRadius: 4,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index',
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 11 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 11 }, precision: 0 }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            // 2. Doughnut Chart: Condition Distribution
+            const condCtx = document.getElementById('conditionChartCanvas');
+            if (condCtx) {
+                new Chart(condCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: @json($conditionChart['labels']),
+                        datasets: [{
+                            data: @json($conditionChart['data']),
+                            backgroundColor: [
+                                '#10b981', // Baik (Emerald)
+                                '#f59e0b', // Rusak Ringan (Amber)
+                                '#ef4444', // Rusak Berat (Rose)
+                                '#0ea5e9', // Dalam Perbaikan (Sky)
+                                '#64748b', // Hilang (Slate)
+                            ],
+                            borderWidth: 2,
+                            borderColor: isDark ? '#0f172a' : '#ffffff',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor,
+                                    boxWidth: 10,
+                                    padding: 12,
+                                    font: { size: 10, weight: 'bold' }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // 3. Bar Chart: Items by Category
+            const catCtx = document.getElementById('categoryChartCanvas');
+            if (catCtx) {
+                new Chart(catCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($categoryChart['labels']),
+                        datasets: [{
+                            label: 'Jumlah Perangkat',
+                            data: @json($categoryChart['data']),
+                            backgroundColor: '#2563eb',
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: textColor, font: { size: 10 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 11 }, precision: 0 }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    @endpush
 </x-layouts.app>

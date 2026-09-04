@@ -222,6 +222,18 @@
                         Audit & Sistem
                     </p>
                     <div class="space-y-1">
+                        <!-- Reports -->
+                        <a 
+                            href="{{ route('reports.index') }}" 
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('reports.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            :title="$store.sidebar.collapsed ? 'Laporan & Rekapitulasi' : ''"
+                        >
+                            <svg class="w-5 h-5 shrink-0 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span x-show="!$store.sidebar.collapsed" class="truncate">Pusat Laporan</span>
+                        </a>
+
                         <!-- Activity Logs -->
                         <a 
                             href="{{ route('activity-logs.index') }}" 

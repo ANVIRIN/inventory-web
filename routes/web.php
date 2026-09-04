@@ -9,6 +9,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\OutgoingItemController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -61,7 +62,13 @@ Route::middleware(['auth', 'active_user'])->group(function () {
     Route::resource('locations', LocationController::class);
     Route::resource('suppliers', SupplierController::class);
 
-    // Placeholders for Phase 6 (Laporan & Audit Log)
+    // 7. Pusat Laporan & Ekspor (PDF, Excel, Print)
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
+    Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
+    Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
+
+    // Audit Activity Logs
     Route::get('/activity-logs', [DashboardController::class, 'index'])->name('activity-logs.index');
 
     // Super Admin Protected Routes
