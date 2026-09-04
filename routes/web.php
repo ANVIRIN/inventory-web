@@ -9,9 +9,12 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\OutgoingItemController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -68,11 +71,17 @@ Route::middleware(['auth', 'active_user'])->group(function () {
     Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
     Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
 
-    // Audit Activity Logs
-    Route::get('/activity-logs', [DashboardController::class, 'index'])->name('activity-logs.index');
+    // 8. Audit Activity Logs (Audit Trail)
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
-    // Super Admin Protected Routes
+    // 9. Super Admin Protected Routes (User Management & System Settings)
     Route::middleware('role:super_admin')->group(function () {
-        Route::get('/settings', [DashboardController::class, 'index'])->name('settings.index');
+        // User Management
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+        // System Settings
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     });
 });

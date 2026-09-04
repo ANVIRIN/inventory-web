@@ -246,8 +246,21 @@
                             <span x-show="!$store.sidebar.collapsed" class="truncate">Log Aktivitas</span>
                         </a>
 
-                        <!-- System Settings (Super Admin Only) -->
+                        <!-- Super Admin Protected Menu -->
                         @if (auth()->user()?->isSuperAdmin())
+                            <!-- User Management -->
+                            <a 
+                                href="{{ route('users.index') }}" 
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('users.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                                :title="$store.sidebar.collapsed ? 'Manajemen Pengguna' : ''"
+                            >
+                                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                </svg>
+                                <span x-show="!$store.sidebar.collapsed" class="truncate">Kelola Pengguna</span>
+                            </a>
+
+                            <!-- System Settings -->
                             <a 
                                 href="{{ route('settings.index') }}" 
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('settings.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
