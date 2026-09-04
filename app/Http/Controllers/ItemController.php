@@ -239,4 +239,35 @@ class ItemController extends Controller
             return back()->with('error', "Gagal menghapus perangkat: {$e->getMessage()}");
         }
     }
+
+    /**
+     * Display printable asset label sticker.
+     */
+    public function printLabel(Item $item): View
+    {
+        $item->load(['category', 'location']);
+        $qrCodeSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(130)
+            ->margin(1)
+            ->errorCorrection('H')
+            ->generate(route('items.show', $item->id));
+
+        return view('items.print-label', compact('item', 'qrCodeSvg'));
+    }
+
+    /**
+     * Download standalone high-resolution SVG QR Code file.
+     */
+    public function downloadQrCode(Item $item)
+    {
+        $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+            ->size(400)
+            ->margin(1)
+            ->errorCorrection('H')
+            ->generate(route('items.show', $item->id));
+
+        return response($qrSvg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Content-Disposition' => 'attachment; filename="QR-' . $item->item_code . '.svg"',
+        ]);
+    }
 }

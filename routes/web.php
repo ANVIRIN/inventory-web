@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncomingItemController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\OutgoingItemController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,7 +34,12 @@ Route::middleware(['auth', 'active_user'])->group(function () {
     // Dashboard Utama
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // 1. Manajemen Perangkat TIK
+    // Global Search (Ctrl + K AJAX Endpoint)
+    Route::get('/search', [SearchController::class, 'search'])->name('global.search');
+
+    // 1. Manajemen Perangkat TIK & QR Code
+    Route::get('items/{item}/print-label', [ItemController::class, 'printLabel'])->name('items.print-label');
+    Route::get('items/{item}/download-qr', [ItemController::class, 'downloadQrCode'])->name('items.download-qr');
     Route::resource('items', ItemController::class);
 
     // 2. Transaksi Pengadaan (Barang Masuk)
@@ -47,10 +56,12 @@ Route::middleware(['auth', 'active_user'])->group(function () {
     Route::post('borrowings/{borrowing}/return', [BorrowingController::class, 'returnItem'])->name('borrowings.return');
     Route::post('borrowings/{borrowing}/cancel', [BorrowingController::class, 'cancel'])->name('borrowings.cancel');
 
-    // Placeholders for subsequent phases (Fase 5 Master Data & Reports)
-    Route::get('/categories', [DashboardController::class, 'index'])->name('categories.index');
-    Route::get('/locations', [DashboardController::class, 'index'])->name('locations.index');
-    Route::get('/suppliers', [DashboardController::class, 'index'])->name('suppliers.index');
+    // 6. Master Data Management
+    Route::resource('categories', CategoryController::class);
+    Route::resource('locations', LocationController::class);
+    Route::resource('suppliers', SupplierController::class);
+
+    // Placeholders for Phase 6 (Laporan & Audit Log)
     Route::get('/activity-logs', [DashboardController::class, 'index'])->name('activity-logs.index');
 
     // Super Admin Protected Routes

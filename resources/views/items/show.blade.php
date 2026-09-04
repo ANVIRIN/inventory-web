@@ -176,9 +176,32 @@
                     <span class="text-[11px] text-slate-500 uppercase tracking-wider mt-0.5">
                         Diskominfo Kab. Sidoarjo
                     </span>
-                    <span class="text-[10px] text-slate-400 mt-2">
+                    <span class="text-[10px] text-slate-400 mt-2 mb-3">
                         Pindai label QR ini untuk verifikasi aset inventaris
                     </span>
+
+                    <!-- QR Actions: Print Label & Download -->
+                    <div class="w-full flex items-center justify-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <a 
+                            href="{{ route('items.print-label', $item) }}" 
+                            target="_blank"
+                            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition-colors"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            Cetak Label
+                        </a>
+                        <a 
+                            href="{{ route('items.download-qr', $item) }}"
+                            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-colors"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Unduh SVG
+                        </a>
+                    </div>
                 </div>
 
                 @if ($item->image)

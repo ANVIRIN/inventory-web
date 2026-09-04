@@ -313,10 +313,35 @@
                             Diskominfo Kab. Sidoarjo &bull; Bidang TIK
                         </span>
                     </div>
+
+                    <!-- Global Search Trigger Button -->
+                    <button 
+                        type="button" 
+                        x-on:click="$dispatch('open-search')"
+                        class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 text-xs transition-colors"
+                        title="Pencarian Cepat (Ctrl + K)"
+                    >
+                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span class="text-slate-500 dark:text-slate-400">Cari aset, SN, lokasi, transaksi...</span>
+                        <kbd class="ml-2 inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-2xs font-mono">Ctrl K</kbd>
+                    </button>
                 </div>
 
-                <!-- Right Actions: Dark Mode & User Profile Dropdown -->
+                <!-- Right Actions: Mobile Search, Dark Mode & User Profile Dropdown -->
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Mobile Search Trigger Button -->
+                    <button 
+                        type="button" 
+                        x-on:click="$dispatch('open-search')"
+                        class="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+                        title="Cari Cepat"
+                    >
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
                     <!-- Dark Mode Toggle Button -->
                     <button 
                         type="button" 
@@ -453,6 +478,274 @@
                     <span class="font-medium text-slate-400">SI-TIK Inventory v1.0 &bull; Enterprise Edition</span>
                 </div>
             </footer>
+        </div>
+    </div>
+
+    <!-- Global Search Modal (Ctrl + K) -->
+    <div 
+        x-data="{
+            open: false,
+            query: '',
+            loading: false,
+            results: { items: [], locations: [], categories: [], transactions: [], total_results: 0 },
+            openModal() {
+                this.open = true;
+                this.$nextTick(() => {
+                    if (this.$refs.searchInput) this.$refs.searchInput.focus();
+                });
+            },
+            closeModal() {
+                this.open = false;
+                this.query = '';
+                this.results = { items: [], locations: [], categories: [], transactions: [], total_results: 0 };
+            },
+            async performSearch() {
+                if (this.query.trim().length < 2) {
+                    this.results = { items: [], locations: [], categories: [], transactions: [], total_results: 0 };
+                    this.loading = false;
+                    return;
+                }
+                this.loading = true;
+                try {
+                    const res = await fetch(`/search?q=${encodeURIComponent(this.query)}`, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    this.results = await res.json();
+                } catch (e) {
+                    console.error('Search error:', e);
+                } finally {
+                    this.loading = false;
+                }
+            }
+        }"
+        x-on:open-search.window="openModal()"
+        @keydown.window.ctrl.k.prevent="openModal()"
+        @keydown.window.cmd.k.prevent="openModal()"
+        x-cloak
+    >
+        <!-- Backdrop & Container -->
+        <div 
+            x-show="open" 
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4 sm:p-6 md:pt-20 overflow-y-auto"
+            style="display: none;"
+            @click.self="closeModal()"
+            @keydown.escape.window="closeModal()"
+        >
+            <!-- Dialog Panel -->
+            <div 
+                x-show="open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+            >
+                <!-- Search Input Bar -->
+                <div class="relative flex items-center px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                    <svg class="w-5 h-5 text-slate-400 shrink-0 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input 
+                        x-ref="searchInput"
+                        type="text" 
+                        x-model.debounce.300ms="query"
+                        @input="performSearch()"
+                        placeholder="Cari aset, nomor seri, lokasi, kategori, atau transaksi..."
+                        class="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                    />
+                    <div class="flex items-center gap-2">
+                        <!-- Loading Spinner -->
+                        <svg x-show="loading" class="animate-spin w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <button 
+                            type="button" 
+                            @click="closeModal()" 
+                            class="px-2 py-1 text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md transition-colors"
+                        >
+                            ESC
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results List Container -->
+                <div class="max-h-[60vh] overflow-y-auto p-4 space-y-4">
+                    <!-- State 1: Prompt before search -->
+                    <template x-if="query.trim().length < 2">
+                        <div class="py-10 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Pencarian Cepat Inventaris Diskominfo</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Ketik minimal 2 karakter untuk mencari perangkat, serial number, lokasi ruangan, kategori aset, atau bukti transaksi.</p>
+                        </div>
+                    </template>
+
+                    <!-- State 2: No Results Found -->
+                    <template x-if="query.trim().length >= 2 && !loading && results.total_results === 0">
+                        <div class="py-10 text-center">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-500 mb-3">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Tidak ada data yang cocok</p>
+                            <p class="text-xs text-slate-400 mt-1">Tidak ditemukan aset atau data yang sesuai dengan kata kunci "<span class="font-medium text-slate-600 dark:text-slate-300" x-text="query"></span>".</p>
+                        </div>
+                    </template>
+
+                    <!-- Results Group 1: Items (Perangkat TIK) -->
+                    <template x-if="results.items && results.items.length > 0">
+                        <div>
+                            <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Perangkat TIK (<span x-text="results.items.length"></span>)
+                            </div>
+                            <div class="space-y-1">
+                                <template x-for="item in results.items" :key="'item-' + item.id">
+                                    <a 
+                                        :href="item.url" 
+                                        class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors group"
+                                    >
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs font-mono font-bold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50 px-1.5 py-0.5 rounded" x-text="item.code"></span>
+                                                    <span class="text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400" x-text="item.title"></span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" x-text="item.subtitle"></p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 ml-2" x-text="item.badge"></span>
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Results Group 2: Lokasi & Ruangan -->
+                    <template x-if="results.locations && results.locations.length > 0">
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Lokasi & Ruangan (<span x-text="results.locations.length"></span>)
+                            </div>
+                            <div class="space-y-1">
+                                <template x-for="loc in results.locations" :key="'loc-' + loc.id">
+                                    <a 
+                                        :href="loc.url" 
+                                        class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors group"
+                                    >
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <span class="text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400" x-text="loc.title"></span>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                                    <span x-text="loc.code"></span> &bull; <span x-text="loc.subtitle"></span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 shrink-0 ml-2" x-text="loc.badge"></span>
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Results Group 3: Kategori -->
+                    <template x-if="results.categories && results.categories.length > 0">
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Kategori Aset (<span x-text="results.categories.length"></span>)
+                            </div>
+                            <div class="space-y-1">
+                                <template x-for="cat in results.categories" :key="'cat-' + cat.id">
+                                    <a 
+                                        :href="cat.url" 
+                                        class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors group"
+                                    >
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <span class="text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400" x-text="cat.title"></span>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                                    Kode: <span class="font-mono font-bold" x-text="cat.code"></span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 shrink-0 ml-2" x-text="cat.badge"></span>
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Results Group 4: Transaksi & Riwayat -->
+                    <template x-if="results.transactions && results.transactions.length > 0">
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div class="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Bukti Transaksi (<span x-text="results.transactions.length"></span>)
+                            </div>
+                            <div class="space-y-1">
+                                <template x-for="(trans, idx) in results.transactions" :key="'trans-' + idx">
+                                    <a 
+                                        :href="trans.url" 
+                                        class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors group"
+                                    >
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <span class="text-sm font-semibold text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400" x-text="trans.title"></span>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" x-text="trans.subtitle"></p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 shrink-0 ml-2" x-text="trans.badge"></span>
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Footer Shortcut Help -->
+                <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <span><kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">ESC</kbd> untuk menutup</span>
+                        <span><kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-mono">Ctrl + K</kbd> buka dari mana saja</span>
+                    </div>
+                    <span>SI-TIK Inventory Sidoarjo</span>
+                </div>
+            </div>
         </div>
     </div>
 
