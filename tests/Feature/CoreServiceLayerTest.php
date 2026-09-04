@@ -20,6 +20,7 @@ use App\Services\InventoryService;
 use App\Services\MovementService;
 use App\Services\StockService;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -67,8 +68,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_stock_service_adds_and_deducts_stock_correctly(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-STK-001',
+            'item_code' => "TEST-STK-{$rand}",
             'name' => 'Test Access Point',
             'category_id' => Category::first()->id,
             'quantity' => 10,
@@ -94,8 +96,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_stock_service_prevents_negative_stock(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-STK-002',
+            'item_code' => "TEST-STK-{$rand}",
             'name' => 'Test Core Switch',
             'category_id' => Category::first()->id,
             'quantity' => 2,
@@ -126,7 +129,8 @@ class CoreServiceLayerTest extends TestCase
             'supplier_id' => Supplier::first()?->id,
             'quantity' => 10,
             'transaction_date' => Carbon::now()->toDateString(),
-            'notes' => 'Pengadaan unit baru untuk test',
+            'purchase_order' => 'PO/TEST/2026/01',
+            'notes' => 'Uji penerimaan barang masuk',
         ]);
 
         $this->assertInstanceOf(IncomingItem::class, $incoming);
@@ -143,8 +147,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_inventory_service_records_outgoing_items_and_decrements_stock(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-OUT-001',
+            'item_code' => "TEST-OUT-{$rand}",
             'name' => 'Test Laptop Operasional',
             'category_id' => Category::first()->id,
             'quantity' => 5,
@@ -180,8 +185,9 @@ class CoreServiceLayerTest extends TestCase
         $fromLoc = $locations[0];
         $toLoc = $locations[1];
 
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-MUT-001',
+            'item_code' => "TEST-MUT-{$rand}",
             'name' => 'Test PDU Rackmount',
             'category_id' => Category::first()->id,
             'location_id' => $fromLoc->id,
@@ -228,8 +234,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_borrowing_service_flow_borrow_and_return(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-BRW-001',
+            'item_code' => "TEST-BRW-{$rand}",
             'name' => 'Test Proyektor Mobile',
             'category_id' => Category::first()->id,
             'quantity' => 3,
@@ -272,8 +279,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_borrowing_service_rejects_when_quantity_exceeds_stock(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-BRW-002',
+            'item_code' => "TEST-BRW-{$rand}",
             'name' => 'Test Kamera Video Conference',
             'category_id' => Category::first()->id,
             'quantity' => 1,
@@ -292,8 +300,9 @@ class CoreServiceLayerTest extends TestCase
 
     public function test_borrowing_service_cancel_restores_stock(): void
     {
+        $rand = Str::upper(Str::random(5));
         $item = Item::create([
-            'item_code' => 'TEST-BRW-003',
+            'item_code' => "TEST-BRW-{$rand}",
             'name' => 'Test Barcode Scanner',
             'category_id' => Category::first()->id,
             'quantity' => 5,
@@ -322,10 +331,11 @@ class CoreServiceLayerTest extends TestCase
     public function test_borrowing_service_detects_and_updates_overdue(): void
     {
         $item = Item::first();
+        $rand = Str::upper(Str::random(5));
 
         // Create an overdue borrowing directly in DB
         $borrowing = Borrowing::create([
-            'borrowing_code' => 'TEST-OVERDUE-001',
+            'borrowing_code' => "TEST-OVD-{$rand}",
             'item_id' => $item->id,
             'borrower' => 'Budi Staf Pengujian',
             'department' => 'Kecamatan Waru',
