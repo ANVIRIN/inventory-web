@@ -2,24 +2,25 @@
     <x-slot:header>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Diskominfo Kabupaten Sidoarjo
                     </span>
                     <span class="text-slate-300 dark:text-slate-700">&bull;</span>
-                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         {{ auth()->user()->name }}
                     </span>
                     <span class="text-slate-300 dark:text-slate-700">&bull;</span>
-                    <x-badge :variant="auth()->user()->isSuperAdmin() ? 'purple' : 'brand'" size="xs" :dot="true">
+                    <x-badge :variant="auth()->user()->isSuperAdmin() ? 'purple' : 'brand'" size="xs" :dot="true" :pulse="true">
                         {{ auth()->user()->isSuperAdmin() ? 'Super Administrator' : 'Administrator TIK' }}
                     </x-badge>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                     Dashboard Analytics & Inventaris
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Ringkasan Inventaris TIK &bull; Visualisasi data real-time, tren logistik sirkulasi, status kondisi, dan audit aktivitas perangkat TIK.
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                    Pusat visualisasi data real-time, tren logistik sirkulasi, status kondisi fisik, dan jejak audit perangkat TIK.
                 </p>
             </div>
 

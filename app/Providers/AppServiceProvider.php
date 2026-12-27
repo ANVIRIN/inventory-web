@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Daftarkan global setting helper
+        if (file_exists(app_path('Helpers/setting_helper.php'))) {
+            require_once app_path('Helpers/setting_helper.php');
+        }
     }
 
     /**

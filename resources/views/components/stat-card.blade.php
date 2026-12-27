@@ -11,69 +11,79 @@
 @php
 $colorStyles = match ($color) {
     'brand' => [
-        'bg' => 'bg-brand-50 dark:bg-brand-950/40',
+        'bg' => 'bg-brand-500/10 dark:bg-brand-500/15',
         'text' => 'text-brand-600 dark:text-brand-400',
-        'border' => 'border-brand-100 dark:border-brand-900/30',
-        'glow' => 'group-hover:border-brand-300 dark:group-hover:border-brand-700',
+        'border' => 'border-brand-500/20 dark:border-brand-500/30',
+        'glow' => 'bg-brand-500',
+        'shadow' => 'shadow-glow-brand',
     ],
     'emerald' => [
-        'bg' => 'bg-emerald-50 dark:bg-emerald-950/40',
+        'bg' => 'bg-emerald-500/10 dark:bg-emerald-500/15',
         'text' => 'text-emerald-600 dark:text-emerald-400',
-        'border' => 'border-emerald-100 dark:border-emerald-900/30',
-        'glow' => 'group-hover:border-emerald-300 dark:group-hover:border-emerald-700',
+        'border' => 'border-emerald-500/20 dark:border-emerald-500/30',
+        'glow' => 'bg-emerald-500',
+        'shadow' => 'shadow-glow-emerald',
     ],
     'amber' => [
-        'bg' => 'bg-amber-50 dark:bg-amber-950/40',
+        'bg' => 'bg-amber-500/10 dark:bg-amber-500/15',
         'text' => 'text-amber-600 dark:text-amber-400',
-        'border' => 'border-amber-100 dark:border-amber-900/30',
-        'glow' => 'group-hover:border-amber-300 dark:group-hover:border-amber-700',
+        'border' => 'border-amber-500/20 dark:border-amber-500/30',
+        'glow' => 'bg-amber-500',
+        'shadow' => 'shadow-glow-amber',
     ],
     'rose' => [
-        'bg' => 'bg-rose-50 dark:bg-rose-950/40',
+        'bg' => 'bg-rose-500/10 dark:bg-rose-500/15',
         'text' => 'text-rose-600 dark:text-rose-400',
-        'border' => 'border-rose-100 dark:border-rose-900/30',
-        'glow' => 'group-hover:border-rose-300 dark:group-hover:border-rose-700',
+        'border' => 'border-rose-500/20 dark:border-rose-500/30',
+        'glow' => 'bg-rose-500',
+        'shadow' => 'shadow-glow-rose',
     ],
     'purple' => [
-        'bg' => 'bg-purple-50 dark:bg-purple-950/40',
+        'bg' => 'bg-purple-500/10 dark:bg-purple-500/15',
         'text' => 'text-purple-600 dark:text-purple-400',
-        'border' => 'border-purple-100 dark:border-purple-900/30',
-        'glow' => 'group-hover:border-purple-300 dark:group-hover:border-purple-700',
+        'border' => 'border-purple-500/20 dark:border-purple-500/30',
+        'glow' => 'bg-purple-500',
+        'shadow' => 'shadow-purple-500/20',
     ],
     default => [
-        'bg' => 'bg-slate-100 dark:bg-slate-800',
+        'bg' => 'bg-slate-500/10 dark:bg-slate-500/15',
         'text' => 'text-slate-600 dark:text-slate-300',
-        'border' => 'border-slate-200 dark:border-slate-700',
-        'glow' => 'group-hover:border-slate-300 dark:group-hover:border-slate-600',
+        'border' => 'border-slate-500/20 dark:border-slate-500/30',
+        'glow' => 'bg-slate-400',
+        'shadow' => 'shadow-slate-500/10',
     ],
 };
 @endphp
 
-<div {{ $attributes->merge(['class' => 'group relative bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-enterprise transition-all duration-200 overflow-hidden']) }}>
-    <div class="flex items-start justify-between gap-4">
+<div {{ $attributes->merge(['class' => 'bento-card group glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-bento dark:shadow-bento-dark hover:shadow-enterprise border border-slate-200/80 dark:border-white/10 relative overflow-hidden transition-all duration-300']) }}>
+    <!-- Ambient Corner Glow Spot -->
+    <div class="pointer-events-none absolute -right-6 -bottom-6 w-24 h-24 rounded-full blur-2xl opacity-15 transition-opacity duration-300 group-hover:opacity-40 {{ $colorStyles['glow'] }}"></div>
+
+    <div class="flex items-start justify-between gap-4 relative z-10">
         <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full {{ $colorStyles['glow'] }} shrink-0"></span>
                 {{ $title }}
             </p>
-            <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <div class="mt-2.5 flex items-baseline gap-2 flex-wrap">
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
                     {{ $value }}
                 </span>
                 @if ($badge)
-                    <x-badge :variant="$badgeType" size="xs">
+                    <x-badge :variant="$badgeType" size="xs" :dot="true">
                         {{ $badge }}
                     </x-badge>
                 @endif
             </div>
             @if ($subtitle)
-                <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                     {{ $subtitle }}
                 </p>
             @endif
         </div>
 
         @if ($icon)
-            <div class="p-3 rounded-xl {{ $colorStyles['bg'] }} {{ $colorStyles['text'] }} {{ $colorStyles['border'] }} border shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <div class="p-3 rounded-2xl {{ $colorStyles['bg'] }} {{ $colorStyles['text'] }} {{ $colorStyles['border'] }} border shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-xs">
                 {!! $icon !!}
             </div>
         @endif

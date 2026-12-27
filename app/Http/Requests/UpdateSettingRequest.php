@@ -33,7 +33,8 @@ class UpdateSettingRequest extends FormRequest
             'default_item_unit' => ['nullable', 'string', 'max:50'],
             'currency_symbol' => ['nullable', 'string', 'max:10'],
             'report_footer_text' => ['nullable', 'string', 'max:255'],
-            'app_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
+            'app_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
+            'remove_app_logo' => ['nullable'],
         ];
     }
 

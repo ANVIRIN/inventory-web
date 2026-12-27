@@ -4,10 +4,10 @@
     'emptyMessage' => 'Tidak ada data yang ditemukan.',
 ])
 
-<div class="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-    <table {{ $attributes->merge(['class' => 'w-full text-left text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800']) }}>
+<div class="w-full overflow-x-auto rounded-2xl border border-slate-200/90 dark:border-white/10 shadow-2xs">
+    <table {{ $attributes->merge(['class' => 'w-full text-left text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-white/5']) }}>
         @if (!empty($headers))
-            <thead class="bg-slate-50/75 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <thead class="bg-slate-50/80 dark:bg-white/[0.02] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <tr>
                     @foreach ($headers as $header)
                         <th scope="col" class="px-5 py-3.5 whitespace-nowrap">
@@ -18,7 +18,7 @@
             </thead>
         @endif
 
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 bg-white dark:bg-slate-900">
+        <tbody class="divide-y divide-slate-100 dark:divide-white/5 bg-white/90 dark:bg-slate-900/90">
             @if ($empty)
                 <tr>
                     <td colspan="{{ count($headers) ?: 1 }}" class="px-6 py-12 text-center text-slate-400 dark:text-slate-500">

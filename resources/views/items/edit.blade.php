@@ -219,16 +219,18 @@
                         Perbarui Foto / Dokumentasi (Opsional)
                     </label>
                     @if ($item->image)
-                        <div class="mb-2 flex items-center gap-3">
-                            <img src="{{ asset('storage/' . $item->image) }}" alt="Current image" class="w-16 h-16 object-cover rounded-lg border border-slate-200">
-                            <span class="text-xs text-slate-500">Unggah foto baru jika ingin mengganti foto saat ini.</span>
+                        <div class="mb-3 flex items-center gap-4 p-3 rounded-2xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                            <div class="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 shadow-2xs shrink-0">
+                                <img src="{{ asset('storage/' . $item->image) }}" alt="Current image" class="w-full h-full object-cover rounded-2xl">
+                            </div>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Foto perangkat saat ini. Pilih berkas baru di bawah jika ingin mengganti.</span>
                         </div>
                     @endif
                     <input 
                         type="file" 
                         name="image_file" 
                         accept="image/*"
-                        class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-slate-800 dark:file:text-slate-200"
+                        class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-500/10 file:text-brand-700 hover:file:bg-brand-500/20 dark:file:bg-brand-500/20 dark:file:text-brand-300 transition-colors"
                     >
                 </div>
             </div>

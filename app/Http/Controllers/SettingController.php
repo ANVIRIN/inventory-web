@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\SystemSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -17,71 +18,86 @@ class SettingController extends Controller
     }
 
     /**
-     * Display the system settings configuration panel.
+     * Tampilkan antarmuka pengaturan sistem dan parameter instansi.
      */
     public function index(): View
     {
         $settings = [
-            'app_name' => SystemSetting::get('app_name', 'SI-TIK INVENTORY'),
-            'agency_name' => SystemSetting::get('agency_name', 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo'),
-            'division_name' => SystemSetting::get('division_name', 'Bidang Tata Kelola Informatika dan Komunikasi (TIK)'),
-            'office_address' => SystemSetting::get('office_address', 'Jl. Diponegoro No. 139, Lemahputro, Kec. Sidoarjo, Kabupaten Sidoarjo, Jawa Timur 61213'),
-            'contact_email' => SystemSetting::get('contact_email', 'diskominfo@sidoarjokab.go.id'),
-            'contact_phone' => SystemSetting::get('contact_phone', '(031) 8941121'),
-            'low_stock_threshold' => SystemSetting::get('low_stock_threshold', '2'),
-            'max_borrow_days' => SystemSetting::get('max_borrow_days', '14'),
-            'default_item_unit' => SystemSetting::get('default_item_unit', 'unit'),
-            'currency_symbol' => SystemSetting::get('currency_symbol', 'Rp'),
-            'report_footer_text' => SystemSetting::get('report_footer_text', 'Sistem Informasi Inventaris TIK — Diskominfo Pemkab Sidoarjo'),
-            'app_logo' => SystemSetting::get('app_logo', null),
+            'app_name' => setting('app_name', 'SI-TIK INVENTORY'),
+            'agency_name' => setting('agency_name', 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo'),
+            'division_name' => setting('division_name', 'Bidang Tata Kelola Informatika dan Komunikasi (TIK)'),
+            'office_address' => setting('office_address', 'Jl. Diponegoro No. 139, Lemahputro, Kec. Sidoarjo, Kabupaten Sidoarjo, Jawa Timur 61213'),
+            'contact_email' => setting('contact_email', 'diskominfo@sidoarjokab.go.id'),
+            'contact_phone' => setting('contact_phone', '(031) 8941121'),
+            'low_stock_threshold' => setting('low_stock_threshold', '2'),
+            'max_borrow_days' => setting('max_borrow_days', '14'),
+            'default_item_unit' => setting('default_item_unit', 'unit'),
+            'currency_symbol' => setting('currency_symbol', 'Rp'),
+            'report_footer_text' => setting('report_footer_text', 'Sistem Informasi Inventaris TIK — Diskominfo Pemkab Sidoarjo'),
+            'app_logo' => setting('app_logo', null),
         ];
 
         return view('settings.index', compact('settings'));
     }
 
     /**
-     * Update system settings in storage.
+     * Simpan pembaruan pengaturan sistem secara massal ke database.
      */
     public function update(UpdateSettingRequest $request): RedirectResponse
     {
-        $fields = [
-            'app_name',
-            'agency_name',
-            'division_name',
-            'office_address',
-            'contact_email',
-            'contact_phone',
-            'low_stock_threshold',
-            'max_borrow_days',
-            'default_item_unit',
-            'currency_symbol',
-            'report_footer_text',
-        ];
+        try {
+            $fields = [
+                'app_name',
+                'agency_name',
+                'division_name',
+                'office_address',
+                'contact_email',
+                'contact_phone',
+                'low_stock_threshold',
+                'max_borrow_days',
+                'default_item_unit',
+                'currency_symbol',
+                'report_footer_text',
+            ];
 
-        foreach ($fields as $field) {
-            if ($request->has($field)) {
-                SystemSetting::set($field, $request->input($field));
-            }
-        }
-
-        // Handle logo upload
-        if ($request->hasFile('app_logo')) {
-            $oldLogo = SystemSetting::get('app_logo');
-            if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
-                Storage::disk('public')->delete($oldLogo);
+            foreach ($fields as $field) {
+                if ($request->has($field)) {
+                    SystemSetting::set($field, trim((string) $request->input($field)));
+                }
             }
 
-            $logoPath = $request->file('app_logo')->store('settings', 'public');
-            SystemSetting::set('app_logo', $logoPath);
+            // Penanganan upload logo baru instansi atau penghapusan logo
+            if ($request->boolean('remove_app_logo')) {
+                $oldLogo = SystemSetting::get('app_logo');
+                if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
+                    Storage::disk('public')->delete($oldLogo);
+                }
+                SystemSetting::set('app_logo', null);
+            } elseif ($request->hasFile('app_logo')) {
+                $oldLogo = SystemSetting::get('app_logo');
+                if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
+                    Storage::disk('public')->delete($oldLogo);
+                }
+
+                $file = $request->file('app_logo');
+                $filename = 'logo_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('settings', $filename, 'public');
+
+                SystemSetting::set('app_logo', $path);
+            }
+
+            // Pencatatan jejak audit aktivitas
+            ActivityLog::record(
+                'UPDATE',
+                'setting',
+                'Memperbarui konfigurasi sistem & parameter instansi Diskominfo Sidoarjo'
+            );
+
+            return redirect()->route('settings.index')
+                ->with('success', 'Konfigurasi sistem & identitas kedinasan berhasil diperbarui.');
+        } catch (\Exception $e) {
+            return redirect()->route('settings.index')
+                ->with('error', 'Gagal memperbarui pengaturan: ' . $e->getMessage());
         }
-
-        ActivityLog::record(
-            'UPDATE',
-            'setting',
-            'Memperbarui parameter konfigurasi sistem dan preferensi instansi Diskominfo Sidoarjo'
-        );
-
-        return redirect()->route('settings.index')
-            ->with('success', 'Konfigurasi sistem SI-TIK INVENTORY berhasil diperbarui.');
     }
 }

@@ -39,6 +39,13 @@ class BorrowingService
 
             $borrowDate = $data['borrow_date'] ?? Carbon::now()->toDateString();
 
+            if (empty($data['expected_return_date'])) {
+                $maxDays = (int) setting('max_borrow_days', 14);
+                $data['expected_return_date'] = Carbon::parse($borrowDate)
+                    ->addDays($maxDays)
+                    ->toDateString();
+            }
+
             if (empty($data['borrowing_code'])) {
                 $data['borrowing_code'] = $this->codeGenerator->generateBorrowingCode($borrowDate);
             }
@@ -161,10 +168,18 @@ class BorrowingService
     public function checkOverdueBorrowings(): int
     {
         $today = Carbon::now()->toDateString();
+        $maxDays = (int) setting('max_borrow_days', 14);
 
         $overdues = Borrowing::where('status', 'borrowed')
-            ->whereNotNull('expected_return_date')
-            ->where('expected_return_date', '<', $today)
+            ->where(function ($query) use ($today, $maxDays) {
+                $query->where(function ($query) use ($today) {
+                    $query->whereNotNull('expected_return_date')
+                        ->where('expected_return_date', '<', $today);
+                })->orWhere(function ($query) use ($today, $maxDays) {
+                    $query->whereNull('expected_return_date')
+                        ->whereDate('borrow_date', '<', Carbon::parse($today)->subDays($maxDays)->toDateString());
+                });
+            })
             ->get();
 
         $count = 0;

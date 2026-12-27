@@ -25,8 +25,15 @@
 </head>
 <body 
     x-data 
-    class="h-full font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200"
+    class="h-full font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 selection:bg-brand-500 selection:text-white"
 >
+    <!-- Ambient Aurora Glow Canvas (Gen Z Aesthetics) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-brand-500/15 via-indigo-500/10 to-transparent blur-3xl rounded-full dark:from-brand-500/20 dark:via-violet-600/15"></div>
+        <div class="absolute top-1/3 -right-40 w-[500px] h-[500px] bg-gradient-to-tl from-cyan-500/10 via-brand-500/5 to-transparent blur-3xl rounded-full dark:from-cyan-500/15"></div>
+        <div class="absolute -bottom-40 left-1/3 w-[600px] h-[500px] bg-gradient-to-tr from-violet-500/15 via-brand-500/10 to-transparent blur-3xl rounded-full dark:from-violet-500/20"></div>
+    </div>
+
     <div class="min-h-screen flex flex-col">
         
         <!-- Mobile Sidebar Backdrop -->
@@ -40,7 +47,7 @@
             x-transition:leave-end="opacity-0"
             x-on:click="$store.sidebar.closeMobile()"
             x-cloak
-            class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+            class="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-md lg:hidden"
             style="display: none;"
         ></div>
 
@@ -52,19 +59,33 @@
                 'translate-x-0': $store.sidebar.mobileOpen,
                 '-translate-x-full lg:translate-x-0': !$store.sidebar.mobileOpen
             }"
-            class="fixed inset-y-0 left-0 z-50 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800/80 transition-all duration-300 ease-in-out shadow-sm"
+            class="fixed inset-y-0 left-0 z-50 flex flex-col glass-panel border-r border-slate-200/90 dark:border-white/10 transition-all duration-300 ease-in-out shadow-bento"
         >
             <!-- Sidebar Header: Brand Logo -->
-            <div class="h-16 flex items-center justify-between px-4 border-b border-slate-100 dark:border-slate-800">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-sky-500 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                        </svg>
+            <div class="h-18 flex items-center justify-between px-4 border-b border-slate-100/90 dark:border-white/5">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden group">
+                    <div class="w-11 h-11 rounded-2xl overflow-hidden bg-gradient-to-tr from-brand-500/15 via-indigo-500/10 to-violet-500/15 border border-slate-200/90 dark:border-white/10 p-1 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-all duration-200">
+                        @if (setting_logo_url())
+                            <img src="{{ setting_logo_url() }}" alt="Logo" class="w-full h-full object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display: none;" class="w-full h-full rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 items-center justify-center text-white font-bold text-base shadow-sm">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                </svg>
+                            </div>
+                        @else
+                            <div class="w-full h-full rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-base shadow-sm">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                </svg>
+                            </div>
+                        @endif
                     </div>
                     <div x-show="!$store.sidebar.collapsed" class="transition-opacity duration-200 min-w-0">
-                        <span class="block font-bold text-sm tracking-tight text-slate-900 dark:text-white truncate">SI-TIK SIDOARJO</span>
-                        <span class="block text-[10px] uppercase tracking-wider font-semibold text-brand-600 dark:text-brand-400 truncate">Inventory System</span>
+                        <span class="block font-extrabold text-sm tracking-tight text-slate-900 dark:text-white truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{{ setting('app_name', 'SI-TIK INVENTORY') }}</span>
+                        <span class="block text-[10px] uppercase tracking-wider font-bold text-brand-600 dark:text-brand-400 truncate flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            {{ setting('agency_name', 'Diskominfo Sidoarjo') }}
+                        </span>
                     </div>
                 </a>
 
@@ -72,7 +93,7 @@
                 <button 
                     type="button" 
                     x-on:click="$store.sidebar.closeMobile()"
-                    class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg"
+                    class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -84,16 +105,17 @@
             <div class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
                 <!-- Group: Menu Utama -->
                 <div>
-                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-500/60"></span>
                         Menu Utama
                     </p>
                     <div class="space-y-1">
                         <a 
                             href="{{ route('dashboard') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('dashboard') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Dashboard' : ''"
                         >
-                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
                             <span x-show="!$store.sidebar.collapsed" class="truncate">Dashboard</span>
@@ -103,14 +125,15 @@
 
                 <!-- Group: Inventaris & Master Data -->
                 <div>
-                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500/60"></span>
                         Manajemen Aset
                     </p>
                     <div class="space-y-1">
                         <!-- Items -->
                         <a 
                             href="{{ route('items.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('items.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('items.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Data Perangkat TIK' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -122,7 +145,7 @@
                         <!-- Categories -->
                         <a 
                             href="{{ route('categories.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('categories.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('categories.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Kategori Aset' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -134,7 +157,7 @@
                         <!-- Locations -->
                         <a 
                             href="{{ route('locations.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('locations.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('locations.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Lokasi & Ruangan' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -147,7 +170,7 @@
                         <!-- Suppliers -->
                         <a 
                             href="{{ route('suppliers.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('suppliers.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('suppliers.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Rekanan Vendor' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -160,14 +183,15 @@
 
                 <!-- Group: Transaksi & Sirkulasi -->
                 <div>
-                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/60"></span>
                         Sirkulasi & Logistik
                     </p>
                     <div class="space-y-1">
                         <!-- Incoming -->
                         <a 
                             href="{{ route('incoming.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('incoming.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('incoming.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Barang Masuk' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -179,7 +203,7 @@
                         <!-- Outgoing -->
                         <a 
                             href="{{ route('outgoing.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('outgoing.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('outgoing.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Barang Keluar' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,10 +215,10 @@
                         <!-- Movements -->
                         <a 
                             href="{{ route('movements.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('movements.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('movements.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Mutasi Antar Ruang' : ''"
                         >
-                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-5 h-5 shrink-0 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                             </svg>
                             <span x-show="!$store.sidebar.collapsed" class="truncate">Mutasi Antar Ruangan</span>
@@ -203,11 +227,11 @@
                         <!-- Borrowings -->
                         <a 
                             href="{{ route('borrowings.index') }}" 
-                            class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('borrowings.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('borrowings.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Peminjaman Aset' : ''"
                         >
                             <div class="flex items-center gap-3 truncate">
-                                <svg class="w-5 h-5 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-5 h-5 shrink-0 text-violet-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span x-show="!$store.sidebar.collapsed" class="truncate">Peminjaman Perangkat</span>
@@ -218,14 +242,15 @@
 
                 <!-- Group: Laporan & Sistem -->
                 <div>
-                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+                    <p x-show="!$store.sidebar.collapsed" class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-500/60"></span>
                         Audit & Sistem
                     </p>
                     <div class="space-y-1">
                         <!-- Reports -->
                         <a 
                             href="{{ route('reports.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('reports.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('reports.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Laporan & Rekapitulasi' : ''"
                         >
                             <svg class="w-5 h-5 shrink-0 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -237,10 +262,10 @@
                         <!-- Activity Logs -->
                         <a 
                             href="{{ route('activity-logs.index') }}" 
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('activity-logs.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('activity-logs.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                             :title="$store.sidebar.collapsed ? 'Log Aktivitas' : ''"
                         >
-                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-5 h-5 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             <span x-show="!$store.sidebar.collapsed" class="truncate">Log Aktivitas</span>
@@ -251,10 +276,10 @@
                             <!-- User Management -->
                             <a 
                                 href="{{ route('users.index') }}" 
-                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('users.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('users.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                                 :title="$store.sidebar.collapsed ? 'Manajemen Pengguna' : ''"
                             >
-                                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-5 h-5 shrink-0 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
                                 <span x-show="!$store.sidebar.collapsed" class="truncate">Kelola Pengguna</span>
@@ -263,10 +288,10 @@
                             <!-- System Settings -->
                             <a 
                                 href="{{ route('settings.index') }}" 
-                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 {{ request()->routeIs('settings.*') ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 {{ request()->routeIs('settings.*') ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold border-l-4 border-brand-500 shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200 font-medium' }}"
                                 :title="$store.sidebar.collapsed ? 'Pengaturan Sistem' : ''"
                             >
-                                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-5 h-5 shrink-0 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
@@ -278,13 +303,13 @@
             </div>
 
             <!-- Sidebar User Profile Footer -->
-            <div class="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-                <div class="flex items-center gap-3 px-2 py-1.5 rounded-xl">
-                    <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-xs shrink-0 uppercase">
+            <div class="p-3 border-t border-slate-100/90 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.02]">
+                <div class="flex items-center gap-3 px-2 py-1.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/60 dark:border-white/5">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0 uppercase shadow-xs">
                         {{ substr(auth()->user()->name ?? 'U', 0, 2) }}
                     </div>
                     <div x-show="!$store.sidebar.collapsed" class="flex-1 min-w-0">
-                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                             {{ auth()->user()->name ?? 'Pengguna' }}
                         </p>
                         <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
@@ -303,15 +328,15 @@
             }"
             class="flex-1 flex flex-col transition-all duration-300 ease-in-out"
         >
-            <!-- Top Navbar Header -->
-            <header class="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6">
+            <!-- Top Navbar Header (Gen Z Glassmorphic Style) -->
+            <header class="sticky top-0 z-30 h-18 bg-white/70 dark:bg-slate-900/75 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/10 flex items-center justify-between px-4 sm:px-8 transition-colors duration-200">
                 <!-- Left: Sidebar Toggle & Search / Brand Tag -->
                 <div class="flex items-center gap-3 sm:gap-4">
                     <!-- Mobile Hamburger -->
                     <button 
                         type="button" 
                         x-on:click="$store.sidebar.toggleMobile()"
-                        class="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        class="lg:hidden p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
                         aria-label="Buka Menu"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -323,7 +348,7 @@
                     <button 
                         type="button" 
                         x-on:click="$store.sidebar.toggle()"
-                        class="hidden lg:flex p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        class="hidden lg:flex p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
                         aria-label="Kecilkan Sidebar"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -332,10 +357,10 @@
                     </button>
 
                     <!-- Agency Tag -->
-                    <div class="hidden sm:flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                            Diskominfo Kab. Sidoarjo &bull; Bidang TIK
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                            Diskominfo Sidoarjo &bull; Bidang TIK
                         </span>
                     </div>
 
@@ -343,14 +368,14 @@
                     <button 
                         type="button" 
                         x-on:click="$dispatch('open-search')"
-                        class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 text-xs transition-colors"
+                        class="hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/60 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 text-slate-400 dark:text-slate-400 hover:border-brand-500/50 hover:shadow-glow-brand text-xs font-medium transition-all duration-200"
                         title="Pencarian Cepat (Ctrl + K)"
                     >
-                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
-                        <span class="text-slate-500 dark:text-slate-400">Cari aset, SN, lokasi, transaksi...</span>
-                        <kbd class="ml-2 inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-2xs font-mono">Ctrl K</kbd>
+                        <span class="text-slate-500 dark:text-slate-400">Cari aset, serial number, transaksi...</span>
+                        <kbd class="ml-3 inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold text-brand-700 dark:text-brand-300 bg-brand-500/10 border border-brand-500/20 rounded-md font-mono">Ctrl K</kbd>
                     </button>
                 </div>
 
@@ -360,7 +385,7 @@
                     <button 
                         type="button" 
                         x-on:click="$dispatch('open-search')"
-                        class="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+                        class="md:hidden p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
                         title="Cari Cepat"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -371,7 +396,7 @@
                     <button 
                         type="button" 
                         x-on:click="$store.theme.toggle()"
-                        class="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+                        class="p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 transition-all duration-200"
                         title="Beralih Mode Gelap / Terang"
                     >
                         <!-- Sun Icon (for Dark Mode) -->
@@ -379,7 +404,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
                         <!-- Moon Icon (for Light Mode) -->
-                        <svg x-show="!$store.theme.darkMode" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg x-show="!$store.theme.darkMode" class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                         </svg>
                     </button>
@@ -393,16 +418,18 @@
                         <button 
                             type="button" 
                             x-on:click="open = !open"
-                            class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none"
+                            class="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-slate-100/80 dark:hover:bg-white/5 transition-all duration-200 focus:outline-none"
                         >
-                            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-sky-500 text-white flex items-center justify-center font-bold text-xs shadow-sm uppercase">
-                                {{ substr(auth()->user()->name ?? 'U', 0, 2) }}
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 p-0.5 shadow-sm">
+                                <div class="w-full h-full rounded-[10px] bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs uppercase">
+                                    {{ substr(auth()->user()->name ?? 'U', 0, 2) }}
+                                </div>
                             </div>
                             <div class="hidden md:block text-left">
-                                <span class="block text-xs font-semibold text-slate-800 dark:text-slate-200 leading-tight">
+                                <span class="block text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight">
                                     {{ auth()->user()->name ?? 'User' }}
                                 </span>
-                                <span class="block text-[10px] text-slate-500 dark:text-slate-400">
+                                <span class="block text-[10px] font-semibold text-brand-600 dark:text-brand-400">
                                     {{ auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Admin' }}
                                 </span>
                             </div>
@@ -421,19 +448,19 @@
                             x-transition:leave-start="opacity-100 scale-100"
                             x-transition:leave-end="opacity-0 scale-95"
                             x-cloak
-                            class="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-xl shadow-elevated border border-slate-200 dark:border-slate-800 py-1.5 z-50 divide-y divide-slate-100 dark:divide-slate-800"
+                            class="absolute right-0 mt-2 w-60 glass-panel rounded-2xl shadow-elevated border border-slate-200/90 dark:border-white/10 py-1.5 z-50 divide-y divide-slate-100 dark:divide-white/5"
                             style="display: none;"
                         >
                             <!-- User Details -->
-                            <div class="px-4 py-2.5">
-                                <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            <div class="px-4 py-3">
+                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">
                                     {{ auth()->user()->name }}
                                 </p>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                     {{ auth()->user()->email }}
                                 </p>
-                                <div class="mt-2">
-                                    <x-badge :variant="auth()->user()->isSuperAdmin() ? 'purple' : 'brand'" size="xs">
+                                <div class="mt-2.5">
+                                    <x-badge :variant="auth()->user()->isSuperAdmin() ? 'purple' : 'brand'" size="xs" :dot="true">
                                         {{ auth()->user()->isSuperAdmin() ? 'Super Admin' : 'Admin Bidang TIK' }}
                                     </x-badge>
                                 </div>
@@ -445,7 +472,7 @@
                                     @csrf
                                     <button 
                                         type="submit" 
-                                        class="w-full px-4 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2 transition-colors"
+                                        class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 flex items-center gap-2 transition-colors"
                                     >
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -497,10 +524,13 @@
             </main>
 
             <!-- Footer -->
-            <footer class="py-4 px-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 bg-white/50 dark:bg-slate-900/50">
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-2 max-w-7xl mx-auto">
-                    <span>&copy; 2026 Dinas Komunikasi dan Informatika Kabupaten Sidoarjo. Hak Cipta Dilindungi.</span>
-                    <span class="font-medium text-slate-400">SI-TIK Inventory v1.0 &bull; Enterprise Edition</span>
+            <footer class="py-5 px-6 border-t border-slate-200/90 dark:border-white/5 text-center text-xs text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 max-w-7xl mx-auto">
+                    <span class="font-medium">&copy; 2026 Dinas Komunikasi dan Informatika Kabupaten Sidoarjo. Hak Cipta Dilindungi.</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="font-semibold text-slate-500 dark:text-slate-400">SI-TIK Inventory &bull; Next-Gen Edition</span>
+                    </div>
                 </div>
             </footer>
         </div>

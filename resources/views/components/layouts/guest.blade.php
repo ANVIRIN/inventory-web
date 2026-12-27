@@ -22,11 +22,12 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
-    <!-- Ambient Background Gradients -->
+<body class="h-full font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 selection:bg-brand-500 selection:text-white">
+    <!-- Ambient Background Gradients (Gen Z Aurora) -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-brand-600/15 via-sky-400/10 to-transparent blur-3xl rounded-full dark:from-brand-500/10 dark:via-blue-600/5"></div>
-        <div class="absolute bottom-0 right-0 w-[500px] h-[400px] bg-gradient-to-tl from-emerald-500/10 via-transparent to-transparent blur-3xl rounded-full"></div>
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[850px] h-[550px] bg-gradient-to-tr from-brand-500/20 via-violet-500/15 to-cyan-400/10 blur-3xl rounded-full dark:from-brand-500/25 dark:via-violet-600/15"></div>
+        <div class="absolute -bottom-20 -right-20 w-[600px] h-[500px] bg-gradient-to-tl from-emerald-500/15 via-brand-500/10 to-transparent blur-3xl rounded-full dark:from-emerald-500/10"></div>
+        <div class="absolute top-1/2 -left-20 w-[450px] h-[450px] bg-gradient-to-br from-indigo-500/10 via-cyan-500/10 to-transparent blur-3xl rounded-full"></div>
     </div>
 
     <!-- Main Content -->

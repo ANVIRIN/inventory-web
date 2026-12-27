@@ -97,9 +97,12 @@ class DashboardController extends Controller
             'data' => $categoriesData->pluck('items_count')->toArray(),
         ];
 
-        // 5. Low Stock Alert Widget (Stok <= 2 dan status tersedia)
+        // Batas minimum stok dinamis dari pengaturan sistem
+        $threshold = (int) setting('low_stock_threshold', 2);
+
+        // 5. Low Stock Alert Widget (Stok <= $threshold                                                                                                                             dan status tersedia)
         $lowStockItems = Item::with(['category', 'location'])
-            ->where('quantity', '<=', 2)
+            ->where('quantity', '<=', $threshold)
             ->where('status', 'tersedia')
             ->orderBy('quantity')
             ->take(5)

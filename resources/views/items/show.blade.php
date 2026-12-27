@@ -206,12 +206,14 @@
 
                 @if ($item->image)
                     <div class="mt-4">
-                        <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Foto Dokumentasi</span>
-                        <img 
-                            src="{{ asset('storage/' . $item->image) }}" 
-                            alt="{{ $item->name }}" 
-                            class="w-full h-44 object-cover rounded-lg border border-slate-200 dark:border-slate-800"
-                        >
+                        <span class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Foto Dokumentasi Perangkat</span>
+                        <div class="w-full aspect-video rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 shadow-bento bg-slate-100 dark:bg-slate-800">
+                            <img 
+                                src="{{ asset('storage/' . $item->image) }}" 
+                                alt="{{ $item->name }}" 
+                                class="w-full h-full object-cover rounded-2xl hover:scale-105 transition-transform duration-300"
+                            >
+                        </div>
                     </div>
                 @endif
             </x-card>

@@ -1,26 +1,40 @@
-<x-layouts.guest title="Masuk ke Sistem">
+<x-layouts.guest title="Masuk — {{ setting('app_name', 'SI-TIK INVENTORY') }}">
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
         <!-- Logo & Branding Diskominfo Sidoarjo -->
         <div class="text-center">
-            <div class="inline-flex items-center justify-center p-3.5 bg-gradient-to-br from-brand-600 to-sky-700 rounded-2xl shadow-enterprise shadow-brand-500/20 text-white mb-4">
-                <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
+            <div class="inline-flex items-center justify-center mb-4">
+                <div class="w-20 h-20 rounded-3xl overflow-hidden bg-gradient-to-tr from-brand-500/15 via-indigo-500/15 to-violet-500/10 border border-slate-200/90 dark:border-white/10 p-2 shadow-bento flex items-center justify-center group hover:scale-105 transition-all duration-300">
+                    @if (setting_logo_url())
+                        <img src="{{ setting_logo_url() }}" alt="Logo" class="w-full h-full object-contain rounded-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div style="display: none;" class="w-full h-full rounded-2xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 items-center justify-center text-white font-bold text-xl shadow-sm">
+                            <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                    @else
+                        <div class="w-full h-full rounded-2xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xl shadow-sm">
+                            <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                    @endif
+                </div>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800 mb-2">
+
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/20 mb-2.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Diskominfo Kabupaten Sidoarjo
+                {{ setting('agency_name', 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo') }}
             </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                SI-TIK INVENTORY
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                {{ setting('app_name', 'SI-TIK INVENTORY') }}
             </h1>
-            <p class="mt-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Sistem Informasi Terpadu Inventaris Perangkat & Infrastruktur Bidang TIK
+            <p class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto font-medium">
+                {{ setting('division_name', 'Bidang Tata Kelola Informatika dan Komunikasi (TIK)') }}
             </p>
         </div>
 
         <!-- Login Card Container -->
-        <div class="mt-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl py-8 px-6 sm:px-10 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-enterprise">
+        <div class="mt-8 glass-card py-8 px-6 sm:px-10 rounded-3xl border border-slate-200/90 dark:border-white/10 shadow-bento dark:shadow-bento-dark">
             @if (session('info'))
                 <x-alert type="info">
                     {{ session('info') }}
@@ -164,7 +178,7 @@
 
         <!-- Footer Notice -->
         <p class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            &copy; 2026 Pemerintah Kabupaten Sidoarjo &bull; Bidang TIK Diskominfo
+            &copy; {{ date('Y') }} {{ setting('agency_name', 'Dinas Komunikasi dan Informatika Kabupaten Sidoarjo') }}
         </p>
     </div>
 </x-layouts.guest>

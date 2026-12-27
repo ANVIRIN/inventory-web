@@ -4,15 +4,17 @@
     'noPadding' => false,
 ])
 
-<div {{ $attributes->merge(['class' => 'bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-subtle overflow-hidden transition-all duration-200']) }}>
+<div {{ $attributes->merge(['class' => 'glass-card rounded-2xl sm:rounded-3xl shadow-bento dark:shadow-bento-dark overflow-hidden transition-all duration-300 hover:shadow-enterprise']) }}>
     @if ($title || isset($headerAction))
-        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="px-6 py-4.5 border-b border-slate-100/90 dark:border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-slate-50/40 dark:bg-white/[0.02]">
             <div>
                 @if ($title)
-                    <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100 tracking-tight">{{ $title }}</h3>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                        {{ $title }}
+                    </h3>
                 @endif
                 @if ($subtitle)
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $subtitle }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{{ $subtitle }}</p>
                 @endif
             </div>
 
@@ -24,12 +26,12 @@
         </div>
     @endif
 
-    <div class="{{ $noPadding ? '' : 'p-5 sm:p-6' }}">
+    <div class="{{ $noPadding ? '' : 'p-6 sm:p-7' }}">
         {{ $slot }}
     </div>
 
     @if (isset($footer))
-        <div class="px-5 py-3.5 bg-slate-50/50 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800">
+        <div class="px-6 py-4 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100/90 dark:border-white/5">
             {{ $footer }}
         </div>
     @endif

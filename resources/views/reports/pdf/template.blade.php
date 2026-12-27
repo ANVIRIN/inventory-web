@@ -189,12 +189,11 @@
     <table class="kop-table">
         <tr>
             <td class="kop-text">
-                <div class="instansi-1">Pemerintah Kabupaten Sidoarjo</div>
-                <div class="instansi-2">Dinas Komunikasi dan Informatika</div>
-                <div class="bidang">Bidang Tata Kelola Informatika & Persandian</div>
+                <div class="instansi-1">{{ strtoupper(setting('agency_name', 'Dinas Komunikasi dan Informatika')) }}</div>
+                <div class="instansi-2">{{ strtoupper(setting('division_name', 'Bidang Tata Kelola Informatika dan Komunikasi (TIK)')) }}</div>
                 <div class="alamat">
-                    Jl. Diponegoro No. 139, Lemahputro, Kec. Sidoarjo, Kabupaten Sidoarjo, Jawa Timur 61213<br>
-                    Telepon: (031) 8951111 &bull; Pos-el: diskominfo@sidoarjokab.go.id &bull; Laman: kominfo.sidoarjokab.go.id
+                    {{ setting('office_address', 'Jl. Diponegoro No. 139, Sidoarjo') }} &bull;
+                    Telp: {{ setting('contact_phone', '(031) 8941121') }}
                 </div>
             </td>
         </tr>
